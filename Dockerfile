@@ -7,8 +7,8 @@ WORKDIR /app
 
 RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --only-binary :all: -r requirements.txt
+COPY requirements.txt requirements-lock.txt ./
+RUN pip install --no-cache-dir --only-binary :all: --require-hashes -r requirements-lock.txt
 
 COPY app ./app
 COPY database ./database
