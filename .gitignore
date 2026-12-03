@@ -32,6 +32,13 @@ env/
 # Environment variables
 .env
 .env.*
+!.env.example
+
+# Tests & quality reports
+.pytest_cache/
+.coverage
+coverage.xml
+reports/
 
 # IDEs and editors
 .vscode/

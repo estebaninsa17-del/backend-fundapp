@@ -1,0 +1,32 @@
+Modulo;Metodo;Ruta;Autenticacion;Rol_Requerido;Esquema_Tabla_Supabase;Cliente_Consumidor;Descripcion
+Health;GET;/;Publica;Ninguno;N/A;Web y Movil;Estado general e informacion de la API
+Health;GET;/health;Publica;Ninguno;N/A;Docker / Render;Verificacion liveness del servicio
+Health;GET;/ready;Publica;Ninguno;usuarios.roles;Docker / Monitoreo;Verificacion readiness de conexion a Supabase
+Autenticacion;POST;/api/v1/auth/login;Publica;Ninguno;usuarios.usuarios / roles;Web y Movil;Inicio de sesion compatible con SHA-256 y bcrypt
+Autenticacion;POST;/api/v1/auth/register;Publica;Ninguno;usuarios.usuarios;Web y Movil;Registro unificado de usuario voluntario
+Autenticacion;GET;/api/v1/auth/me;JWT Bearer;Autenticado;usuarios.usuarios + metricas;Web y Movil;Perfil y estadisticas reales del usuario
+Autenticacion;PATCH;/api/v1/auth/me;JWT Bearer;Autenticado;usuarios.usuarios;Web y Movil;Actualizacion de datos de perfil del usuario
+Actividades;GET;/api/v1/actividades/;Publica;Ninguno;voluntariado.actividades / vw_actividadesconubicacion;Web y Movil;Listado y busqueda (?q=&categoria=) de actividades
+Actividades;GET;/api/v1/actividades/{idactividades};Publica;Ninguno;voluntariado.actividades / vw_actividadesconubicacion;Web y Movil;Detalle de una actividad por ID
+Actividades;POST;/api/v1/actividades/;JWT Bearer;Admin;voluntariado.actividades;Web Admin / Movil Admin;Creacion de actividad de voluntariado
+Actividades;PATCH;/api/v1/actividades/{idactividades};JWT Bearer;Admin;voluntariado.actividades;Web Admin / Movil Admin;Actualizacion parcial de actividad
+Actividades;DELETE;/api/v1/actividades/{idactividades};JWT Bearer;Admin;voluntariado.actividades;Web Admin;Eliminacion de actividad
+Postulaciones;GET;/api/v1/postulaciones/;JWT Bearer;Voluntario / Admin;voluntariado.postulaciones / vw_postulaciones;Web y Movil;Listado de postulaciones propias o globales (Admin)
+Postulaciones;GET;/api/v1/postulaciones/usuario/{idusuarios};JWT Bearer;Propietario o Admin;voluntariado.postulaciones;Movil / Web;Consulta de postulaciones por usuario con RBAC
+Postulaciones;POST;/api/v1/postulaciones/;JWT Bearer;Autenticado;voluntariado.postulaciones / voluntarios;Web y Movil;Registro de postulacion a una actividad
+Postulaciones;PATCH;/api/v1/postulaciones/{idpostulaciones}/estado;JWT Bearer;Admin;voluntariado.postulaciones;Web Admin / Movil Admin;Cambio de estado (Pendiente, Aprobado, Rechazado, Completado, Cancelada)
+Asistencias GPS;GET;/api/v1/asistencias/;JWT Bearer;Voluntario / Admin;public.asistencias;Movil / Admin;Consulta de asistencias GPS propias o filtradas (Admin)
+Asistencias GPS;POST;/api/v1/asistencias/;JWT Bearer;Autenticado;public.asistencias + actividades;Movil;Check-in GPS con calculo de distancia Haversine y geofencing
+Asistencias GPS;PATCH;/api/v1/asistencias/{asistencia_id};JWT Bearer;Propietario o Admin;public.asistencias;Movil;Check-out con pasos, distancia_km, calorias y foto
+Voluntarios;GET;/api/v1/voluntarios/;JWT Bearer;Admin;voluntariado.voluntarios;Web Admin;Listado general de voluntarios registrados
+Donaciones;GET;/api/v1/donaciones/;JWT Bearer;Voluntario / Admin;donaciones.donaciones;Web y Movil;Consulta de donaciones propias o globales (Admin)
+Donaciones;POST;/api/v1/donaciones/;Opcional JWT;Publico o Autenticado;donaciones.donaciones / donante;Web y Movil;Registro de donacion (normaliza metodos web y movil)
+Certificados;GET;/api/v1/certificados/;JWT Bearer;Voluntario / Admin;voluntariado.certificados;Movil / Web;Listado de certificados de voluntariado
+Certificados;GET;/api/v1/certificados/voluntariado;JWT Bearer;Autenticado;voluntariado.certificados;Web;Certificados de voluntariado del usuario actual
+Certificados;GET;/api/v1/certificados/donaciones;JWT Bearer;Autenticado;donaciones.donaciones;Web;Certificados de donaciones confirmadas del usuario actual
+Certificados;GET;/api/v1/certificados/usuario/{idusuarios};JWT Bearer;Propietario o Admin;voluntariado.certificados;Movil;Certificados por usuario con validacion RBAC
+Certificados;POST;/api/v1/certificados/;JWT Bearer;Admin;voluntariado.certificados / voluntarios;Admin;Emision oficial de certificado de voluntariado
+Certificados;POST;/api/v1/certificados/validar;Publica;Ninguno;usuarios.usuarios + certificados + donaciones;Web y Movil;Validacion publica por numero y tipo de documento
+Administracion;GET;/api/v1/admin/stats;JWT Bearer;Admin;Multiples esquemas;Web Admin / Movil Admin;Estadisticas consolidadas reales de la plataforma
+Administracion;GET;/api/v1/admin/asistencias;JWT Bearer;Admin;public.asistencias;Admin;Listado global de asistencias GPS
+Administracion;GET;/api/v1/admin/postulaciones;JWT Bearer;Admin;voluntariado.postulaciones;Admin;Listado global de postulaciones
