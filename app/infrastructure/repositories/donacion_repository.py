@@ -1,6 +1,6 @@
-from typing import Optional
-
 from supabase import Client
+
+from app.infrastructure.repositories._utils import first_or_none
 
 
 class DonacionRepository:
@@ -42,7 +42,7 @@ class DonacionRepository:
             .insert({"propositodonacion": proposito, "usuarios_idusuarios": idusuarios})
             .execute()
         )
-        return (res.data or [None])[0] or {}
+        return first_or_none(res.data) or {}
 
     def create_donacion(self, data: dict) -> dict:
         res = (
@@ -50,14 +50,14 @@ class DonacionRepository:
             .insert(data)
             .execute()
         )
-        return (res.data or [None])[0] or {}
+        return first_or_none(res.data) or {}
 
     def get_stats(self) -> dict:
         res = self._db.schema("donaciones").from_("donaciones").select("monto, estadopago").execute()
         donaciones = res.data or []
-        total = sum(d["monto"] for d in donaciones if d["estadopago"] == "Confirmada")
+        total = sum(float(d["monto"]) for d in donaciones if d.get("estadopago") == "Confirmada")
         return {
             "total_donaciones": len(donaciones),
             "monto_total": total,
-            "confirmadas": sum(1 for d in donaciones if d["estadopago"] == "Confirmada"),
+            "confirmadas": sum(1 for d in donaciones if d.get("estadopago") == "Confirmada"),
         }

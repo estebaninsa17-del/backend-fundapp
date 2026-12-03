@@ -1,3 +1,4 @@
+import time
 from fastapi import HTTPException, status
 
 from app.domain.schemas.donacion import CreateDonacionDTO
@@ -17,24 +18,23 @@ class DonacionService:
         return self._donaciones.find_by_usuario(idusuarios)
 
     def create(self, dto: CreateDonacionDTO, idusuarios: int | None) -> dict:
-        # Si no hay usuario autenticado, resolvemos o creamos uno invitado
         if idusuarios is None:
             if not dto.correo or not dto.nombrecompleto:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="nombre y correo son requeridos para donantes invitados",
+                    detail="nombrecompleto y correo son requeridos para donantes invitados",
                 )
-            existing = self._usuarios.find_by_email(str(dto.correo))
+            email_clean = str(dto.correo).strip().lower()
+            existing = self._usuarios.find_by_email(email_clean)
             if existing:
                 idusuarios = existing["idusuarios"]
             else:
-                import time
                 new_user = self._usuarios.create(
                     {
-                        "nombrecompleto": dto.nombrecompleto,
+                        "nombrecompleto": dto.nombrecompleto.strip(),
                         "numerodocumento": int(time.time()),
                         "tipodocumento": "CC",
-                        "correo": str(dto.correo),
+                        "correo": email_clean,
                         "contrasena": "invitado_sin_contrasena",
                         "estadodecuenta": "Activo",
                     }
@@ -46,15 +46,19 @@ class DonacionService:
 
         donacion = self._donaciones.create_donacion(
             {
-                "monto": dto.monto,
+                "monto": int(round(dto.monto)),
                 "metodopago": dto.metodopago.value,
-                "anonima": "No",
+                "anonima": "Si" if dto.anonima else "No",
                 "estadopago": "Confirmada",
                 "usuarios_idusuarios": idusuarios,
                 "donante_idinvitados": donante["idinvitados"],
             }
         )
-        return {"iddonaciones": donacion["iddonaciones"], "mensaje": "Donación procesada correctamente"}
+        return {
+            "iddonaciones": donacion["iddonaciones"],
+            "mensaje": "Donación procesada correctamente",
+            "donacion": donacion,
+        }
 
     def get_stats(self) -> dict:
         return self._donaciones.get_stats()

@@ -1,10 +1,7 @@
 from typing import Optional
-
 from supabase import Client
 
-
-def _first_or_none(data: list[dict] | None) -> Optional[dict]:
-    return data[0] if data else None
+from app.infrastructure.repositories._utils import first_or_none
 
 
 class UsuarioRepository:
@@ -19,7 +16,7 @@ class UsuarioRepository:
             .limit(1)
             .execute()
         )
-        return _first_or_none(res.data)
+        return first_or_none(res.data)
 
     def find_by_id(self, idusuarios: int) -> Optional[dict]:
         res = (
@@ -29,7 +26,7 @@ class UsuarioRepository:
             .limit(1)
             .execute()
         )
-        return _first_or_none(res.data)
+        return first_or_none(res.data)
 
     def find_by_documento(self, numerodocumento: int, tipodocumento: str) -> Optional[dict]:
         res = (
@@ -41,7 +38,7 @@ class UsuarioRepository:
             .limit(1)
             .execute()
         )
-        return _first_or_none(res.data)
+        return first_or_none(res.data)
 
     def find_by_numero_documento(self, numerodocumento: int) -> Optional[dict]:
         res = (
@@ -51,7 +48,7 @@ class UsuarioRepository:
             .limit(1)
             .execute()
         )
-        return _first_or_none(res.data)
+        return first_or_none(res.data)
 
     def create(self, data: dict) -> dict:
         res = (
@@ -59,11 +56,19 @@ class UsuarioRepository:
             .insert(data)
             .execute()
         )
-        inserted = _first_or_none(res.data)
+        inserted = first_or_none(res.data)
         if not inserted and "correo" in data:
             inserted = self.find_by_email(data["correo"])
         return inserted or {}
 
+    def update(self, idusuarios: int, data: dict) -> dict:
+        res = (
+            self._db.schema("usuarios").from_("usuarios")
+            .update(data)
+            .eq("idusuarios", idusuarios)
+            .execute()
+        )
+        return first_or_none(res.data) or {}
 
     def get_role(self, idusuarios: int) -> str:
         """Retorna 'admin' o 'voluntario'."""
@@ -74,7 +79,7 @@ class UsuarioRepository:
             .limit(1)
             .execute()
         )
-        role_link = _first_or_none(res.data)
+        role_link = first_or_none(res.data)
         if not role_link:
             return "voluntario"
 
@@ -85,8 +90,8 @@ class UsuarioRepository:
             .limit(1)
             .execute()
         )
-        role = _first_or_none(role_res.data)
-        if role and role["nombrerol"] == "Administrador General":
+        role = first_or_none(role_res.data)
+        if role and str(role.get("nombrerol", "")).lower() in {"administrador general", "admin", "administrador"}:
             return "admin"
         return "voluntario"
 
