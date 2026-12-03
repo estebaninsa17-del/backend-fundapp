@@ -76,6 +76,9 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+app.add_middleware(AuthRateLimitMiddleware, max_requests=30, window_seconds=60)
+app.add_middleware(SecurityAndObservabilityMiddleware)
 cors_origins = settings.get_cors_origins()
 app.add_middleware(
     CORSMiddleware,
@@ -84,9 +87,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.add_middleware(GZipMiddleware, minimum_size=1024)
-app.add_middleware(AuthRateLimitMiddleware, max_requests=30, window_seconds=60)
-app.add_middleware(SecurityAndObservabilityMiddleware)
 
 
 def _friendly_database_error(exc: APIError) -> tuple[int, str, str]:

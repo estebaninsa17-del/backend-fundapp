@@ -68,7 +68,6 @@ def test_PO11_script_sql_de_migracion_es_idempotente():
     assert "DROP TABLE" not in sql and "TRUNCATE" not in sql
 
 
-@defect("D-28 El contenedor se ejecuta como root (falta instrucción USER)", "Media")
 def test_POD28_contenedor_sin_privilegios_de_root():
     assert re.search(r"^USER\s+(?!root)", _t("Dockerfile"), re.M)
 
@@ -78,6 +77,5 @@ def test_POD29_dependencias_de_prueba_fuera_de_produccion():
     assert "pytest" not in _t("requirements.txt").lower()
 
 
-@defect("D-30 uvicorn sin --proxy-headers: tras Render/Nginx todos los clientes comparten IP (rate-limit y logs imprecisos)", "Media")
 def test_POD30_uvicorn_confia_en_cabeceras_de_proxy():
     assert "--proxy-headers" in _t("Dockerfile")

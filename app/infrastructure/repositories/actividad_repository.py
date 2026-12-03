@@ -1,8 +1,11 @@
+import logging
 from typing import Optional
 from postgrest.exceptions import APIError
 from supabase import Client
 
 from app.infrastructure.repositories._utils import first_or_none
+
+logger = logging.getLogger("fundapp.actividad_repository")
 
 _CORE_ACTIVIDAD_COLUMNS = {
     "nombreactividad",
@@ -26,7 +29,8 @@ class ActividadRepository:
             .execute()
         )
         rows = res.data or []
-        return self._enrich_with_locations(rows)
+        self._enrich_with_locations(rows)
+        return rows
 
     def find_by_id(self, idactividades: int) -> Optional[dict]:
         res = (
@@ -39,13 +43,13 @@ class ActividadRepository:
         row = first_or_none(res.data)
         if not row:
             return None
-        enriched = self._enrich_with_locations([row])
-        return enriched[0] if enriched else row
+        self._enrich_with_locations([row])
+        return row
 
-    def _enrich_with_locations(self, rows: list[dict]) -> list[dict]:
+    def _enrich_with_locations(self, rows: list[dict]) -> None:
         """Enriquece actividades con nombreubicacion y direccionubicacion desde la vista."""
         if not rows:
-            return rows
+            return
         try:
             view_res = (
                 self._db.schema("voluntariado").from_("vw_actividadesconubicacion")
@@ -60,10 +64,9 @@ class ActividadRepository:
                     row.setdefault("direccionubicacion", extra.get("direccionubicacion"))
                     if row.get("cuposdisponibles") is None:
                         row["cuposdisponibles"] = extra.get("cuposdisponibles")
-        except Exception:
+        except Exception as exc:
             # Si la vista no está disponible en un entorno de prueba, conservamos los datos base
-            pass
-        return rows
+            logger.warning("Vista vw_actividadesconubicacion no disponible: %s", exc)
 
     def _filter_core(self, data: dict) -> dict:
         return {k: v for k, v in data.items() if k in _CORE_ACTIVIDAD_COLUMNS}
@@ -87,8 +90,7 @@ class ActividadRepository:
                 raise
         row = first_or_none(res.data) or {}
         if row:
-            enriched = self._enrich_with_locations([row])
-            return enriched[0] if enriched else row
+            self._enrich_with_locations([row])
         return row
 
     def update(self, idactividades: int, data: dict) -> dict:
@@ -115,8 +117,7 @@ class ActividadRepository:
                 raise
         row = first_or_none(res.data) or {}
         if row:
-            enriched = self._enrich_with_locations([row])
-            return enriched[0] if enriched else row
+            self._enrich_with_locations([row])
         return row
 
     def delete(self, idactividades: int) -> bool:

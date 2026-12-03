@@ -11,7 +11,7 @@ from app.core.config import get_settings
 settings = get_settings()
 
 _BCRYPT_PREFIXES = ("$2a$", "$2b$", "$2y$")
-_BCRYPT_ROUNDS = 10
+_BCRYPT_ROUNDS = 12
 
 
 def _sha256_hex(password: str) -> str:

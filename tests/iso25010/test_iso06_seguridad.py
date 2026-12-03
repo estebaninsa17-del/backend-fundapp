@@ -160,7 +160,9 @@ def test_SE18_rate_limit_en_login_devuelve_429_tras_30_intentos(env):
 # ═════════════ DEFECTOS CONFIRMADOS POR ANÁLISIS ═════════════
 class TestDefectosSeguridad:
     def test_SED12_hash_con_sal(self):
-        assert hash_password("misma-clave") != hash_password("misma-clave")
+        primero = hash_password("misma-clave")
+        segundo = hash_password("misma-clave")
+        assert primero != segundo
 
     def test_SED13_validacion_publica_no_expone_pii(self, env):
         u = env.client.post("/api/v1/certificados/validar",

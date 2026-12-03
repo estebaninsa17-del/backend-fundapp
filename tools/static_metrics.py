@@ -4,7 +4,7 @@ Uso:  python tools/static_metrics.py [--json salida.json]
 Calcula por función: complejidad ciclomática aproximada, longitud, docstring;
 y por proyecto: LOC, bloques `except Exception`, `pass` silenciosos, duplicación del patrón _service().
 """
-import ast, json, sys, pathlib, collections
+import ast, json, os, sys, pathlib, collections
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "app"
 BRANCH = (ast.If, ast.For, ast.While, ast.ExceptHandler, ast.With, ast.IfExp, ast.comprehension, ast.Assert)
@@ -57,7 +57,14 @@ def main():
     res.update(svc)
     out = json.dumps(res, indent=2, ensure_ascii=False)
     if "--json" in sys.argv:
-        pathlib.Path(sys.argv[sys.argv.index("--json") + 1]).write_text(out, encoding="utf-8")
+        project_root = os.path.realpath(ROOT.parent)
+        raw_path = sys.argv[sys.argv.index("--json") + 1]
+        out_path = os.path.realpath(raw_path)
+        if not out_path.startswith(project_root + os.sep):
+            raise ValueError("La ruta de salida --json debe estar dentro del proyecto.")
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as fh:
+            fh.write(out)
     print(out)
 
 
